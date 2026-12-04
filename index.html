@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학 수사대 · 사라진 운석 표본 사건</title>
+<!--
+  과학 수사대 웹 활동 (중1 학기말, 3차시)
+  - 설치 없이 이 파일 하나만 브라우저에서 열면 됩니다.
+  - 아무것도 저장하거나 보내지 않습니다. 새로 고침하면 처음 상태로 돌아갑니다.
+  - 용의자 이름을 바꾸려면 아래 <script> 맨 위의 NAMES 부분만 고치세요.
+  - 내용의 기준 문서: 사건설계.md
+  - 최종 추리의 정답과 사건의 진실은 학생이 소스를 열어도 바로 읽히지 않게 글자를 바꿔 넣었습니다.
+    정답은 사건설계.md 5절에 있습니다.
+-->
+<style>
+:root{
+  --ink:#1f2433; --muted:#5d6475; --bg:#e8e2d3; --paper:#fffaf0;
+  --folder:#f3e2bd; --folder-edge:#d8bd83; --navy:#1d2847; --navy2:#2c3b66;
+  --red:#b83227; --blue:#2f5fb3; --blueblack:#1b2350; --green:#2d7a4b; --line:#e3d7bc;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+small,.small{font-size:14px;color:var(--muted)}
+
+/* 머리말과 메뉴 */
+.top{background:var(--navy);color:#fff;padding:16px 16px 12px}
+.top .wrap{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;flex:none}
+.kicker{margin:0;color:#c9d2ee;font-size:14px;font-weight:700;letter-spacing:1px}
+.top h1{margin:0;font-size:clamp(21px,5vw,30px);line-height:1.25}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--navy2);padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+nav.tabs .wrap{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.tab{min-height:44px;border:0;border-radius:10px;background:#3c4c7e;color:#fff;font-size:15px;font-weight:700;padding:6px 8px;cursor:pointer;line-height:1.3}
+.tab .sub{display:block;font-size:13px;font-weight:700;opacity:.85}
+.tab.on{background:#ffd166;color:var(--navy)}
+.tab.locked{background:#323f66;color:#a3aed0}
+.tab.locked.on{background:#ffd166;color:var(--navy)}
+.tab.final{background:#7a3550}
+.tab.final.on{background:#ffd166;color:var(--navy)}
+@media (max-width:767px){
+  nav.tabs .wrap{grid-template-columns:repeat(4,1fr)}
+  .tab{font-size:14px;padding:6px 4px}
+  .tab.final{grid-column:span 2}
+}
+[hidden]{display:none !important}
+
+main{max-width:960px;margin:0 auto;padding:18px 14px 30px}
+.page{display:none}
+.page.on{display:block;animation:pagein .25s ease}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 카드와 서류철 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.folder{background:var(--folder);border:1px solid var(--folder-edge);border-radius:4px 14px 14px 14px;position:relative;margin-top:26px}
+.folder::before{content:attr(data-tab);position:absolute;top:-27px;left:-1px;background:var(--folder);border:1px solid var(--folder-edge);border-bottom:0;border-radius:10px 10px 0 0;padding:2px 16px;font-size:14px;font-weight:800;color:#6b5320}
+h2{font-size:clamp(21px,4.6vw,26px);margin:0 0 8px;line-height:1.35}
+h3{font-size:19px;margin:0 0 8px;line-height:1.4}
+p{margin:0 0 10px}
+.lead{font-size:18px}
+.case-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:8px}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-weight:900;padding:2px 12px;border-radius:6px;transform:rotate(-5deg);letter-spacing:3px;font-size:16px;background:rgba(255,255,255,.35)}
+.case-no{font-size:14px;color:#6b5320;font-weight:700}
+.timeline{list-style:none;margin:6px 0 12px 8px;padding:0;border-left:3px solid var(--folder-edge)}
+.timeline li{position:relative;padding:4px 0 10px 18px}
+.timeline li::before{content:"";position:absolute;left:-9px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--navy);border:2px solid var(--folder)}
+.timeline b{display:inline-block;min-width:84px;color:var(--navy)}
+.note{background:#fff7d6;border-left:5px solid #f2b600;padding:10px 14px;border-radius:8px;margin:12px 0}
+.note ul{margin:6px 0 0;padding-left:20px}
+.memo{background:#eaf1ff;border-left:5px solid var(--blue);padding:10px 14px;border-radius:8px;margin:12px 0;font-weight:700}
+.link{background:none;border:0;padding:8px 4px;margin:-8px -2px;color:var(--blue);font-weight:800;text-decoration:underline;cursor:pointer;min-height:auto}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.clue{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px dashed var(--folder-edge);border-radius:12px;padding:12px;cursor:pointer;width:100%}
+.clue:hover{border-color:var(--navy)}
+.clue .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.clue.dim{opacity:.75}
+.rule{font-size:18px;font-weight:800;color:var(--red)}
+.roles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.role{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.role b{display:block;font-size:17px;color:var(--navy)}
+.role span{font-size:15px;color:var(--muted)}
+
+/* 용의자 */
+.sus-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sus{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sus-head{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:24px;flex:none;border:3px solid rgba(255,255,255,.6);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+.sus-name{font-size:20px;font-weight:900}
+.sus-sub{font-size:15px;color:var(--muted)}
+.sus dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:16px}
+.sus dt{color:var(--muted);font-weight:700}
+.sus dd{margin:0;font-weight:700}
+.pen-note{font-size:15px;background:#f3f0ff;border-radius:8px;padding:6px 10px;margin:0}
+.quote{background:#f6f1e4;border-radius:10px;padding:8px 12px;font-size:16px}
+.quote .q{display:block;font-style:italic;margin:2px 0}
+.verified{color:var(--green);font-weight:800;font-size:15px}
+.unverified{color:var(--muted);font-size:15px}
+
+/* 실험실 */
+.howto{background:#fff;border-radius:10px;padding:10px 14px;border:1px solid var(--folder-edge)}
+.lab{display:grid;gap:0 16px;grid-template-columns:1fr}
+@media (min-width:760px){.lab{grid-template-columns:1fr 1fr}}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid #c9bfa6;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.pill.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.pill.evi{border-style:dashed;border-color:var(--red);color:var(--red)}
+.pill.evi.on{background:var(--red);color:#fff;border-style:solid}
+.btn{min-height:48px;padding:8px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:800;font-size:16px;cursor:pointer;line-height:1.35}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+/* 마우스·손가락 반응: 올리면 살짝 뜨고, 누르면 눌림 */
+.btn,.pill,.tab,.mini,.clue,.who{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,border-color .15s ease,filter .15s ease}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,40,71,.2)}
+  .pill:hover,.who:hover{border-color:var(--navy)}
+  .tab:hover{filter:brightness(1.12)}
+  .clue:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .mini:hover{background:#eef3ff}
+}
+.btn:active,.pill:active,.tab:active,.mini:active,.clue:active,.who:active{transform:translateY(1px);box-shadow:none}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.tests{flex-direction:column;align-items:stretch}
+.btn.test.on{background:var(--navy)}
+.stage-cap{font-weight:800;color:var(--navy);text-align:center;min-height:26px}
+.stage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;place-items:center}
+.stage svg{width:100%;max-width:340px;height:auto;display:block}
+.result{min-height:56px;font-size:18px;text-align:center;margin-top:8px}
+.tbl-wrap{overflow-x:auto}
+table.rec{width:100%;border-collapse:collapse;font-size:15px;background:#fff;min-width:300px}
+table.rec th,table.rec td{border:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:middle}
+table.rec thead th{background:#f3ead4}
+table.rec tbody th{background:#faf6ec;white-space:nowrap}
+table.rec tr.evi th,table.rec tr.evi td{background:#fff3c4}
+.q-mark{color:#b5ad9b;font-weight:700}
+td.c-blue{background:#dfe3f5 !important;color:var(--blueblack);font-weight:800}
+td.c-cloud{background:#f1f1ee !important;font-weight:800}
+td.c-bub{background:#e4f2fb !important;color:#1f5f8b;font-weight:800}
+details.help{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details.help summary{cursor:pointer;font-weight:800;color:var(--blue);min-height:32px}
+details.help ul{margin:8px 0 4px;padding-left:20px}
+
+/* 확인과 힌트 */
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#e6f5ec;color:#1f5e3a;border:1px solid #a9dbbd}
+.fb.no{display:block;background:#fdecea;color:#8a2a20;border:1px solid #f1b8b1}
+.hint{display:none;margin-top:10px;background:#fffbe8;border:1px dashed #e2c35a;border-radius:10px;padding:8px 14px}
+.hint.show{display:block}
+.hint p{margin:2px 0}
+
+/* 증거 2 단계 */
+.step{scroll-margin-top:130px}
+.step.locked{display:none}
+.stepno{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;margin-right:8px;font-size:16px;vertical-align:middle}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+input.num{width:120px;min-height:48px;font:inherit;font-size:18px;padding:6px 10px;border:2px solid #c9bfa6;border-radius:10px;background:#fff;color:var(--ink)}
+input.num:focus{outline:3px solid #ffd166;border-color:var(--navy)}
+.foot-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:6px}
+.foot-wrap svg{width:100%;height:auto;display:block}
+table.ratio{min-width:0}
+@media (max-width:420px){
+  main{padding:14px 10px 30px}
+  .card{padding:14px}
+  table.rec{min-width:0;font-size:14px}
+  table.rec th,table.rec td{padding:7px 4px}
+}
+.mini{min-height:40px;padding:4px 10px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;font-size:14px;cursor:pointer}
+.ratio-val{font-weight:800;color:var(--navy)}
+.calc{background:var(--navy);color:#fff;border:0}
+.calc h3{color:#ffd166}
+.calc .inrow span{font-size:22px;font-weight:900}
+.calc input.num{width:110px}
+.calc .out{font-size:24px;font-weight:900;color:#ffd166;min-width:90px}
+.nl-wrap{background:#fff;border-radius:12px;border:1px solid var(--line);padding:8px;margin:10px 0}
+.nl-wrap svg{width:100%;height:auto;display:block}
+.done-box{display:none}
+.done-box.show{display:block}
+
+/* 증거 3·4 */
+.inrow.center{justify-content:center}
+.note-paper{max-width:440px;margin:14px auto;background-color:#fffdf5;border:1px solid #e5dcc3;border-radius:6px;padding:0 22px 4px;box-shadow:0 3px 0 rgba(0,0,0,.06);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 33px,#d6e3f3 33px 34px);line-height:34px;font-size:20px;color:#1f1f1f;
+  font-family:"Nanum Pen Script","나눔손글씨 펜","Gaegu","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+td.c-split{background:#fdf3d0 !important;font-weight:800}
+td.c-stay{background:#ececec !important;font-weight:800}
+.graph-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px}
+.graph-wrap svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.probe{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.probe input[type=range]{width:100%;height:44px;accent-color:var(--blue);cursor:pointer}
+.probe-out{font-size:18px;text-align:center}
+input.num.short{width:84px}
+table.cocoa tbody th{white-space:normal}
+
+/* 최종 추리 */
+.elim{border-top:1px dashed var(--folder-edge);padding:12px 0 4px}
+.elim:first-child{border-top:0;padding-top:4px}
+.elim-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
+.elim-head b{font-size:18px;color:var(--navy)}
+.pill .dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:13px;font-weight:900;margin-right:6px;vertical-align:-4px}
+.pill.on .dot{box-shadow:0 0 0 2px #fff}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.who{display:flex;align-items:center;gap:10px;min-height:66px;padding:8px 12px;border-radius:12px;border:2px solid #c9bfa6;background:#fff;cursor:pointer;text-align:left;width:100%}
+.who .avatar{width:42px;height:42px;font-size:18px;border-width:2px}
+.who b{display:block;font-size:17px;line-height:1.3}
+.who-tag{display:block;font-size:13px;color:var(--muted);font-weight:700;min-height:18px;line-height:1.35}
+.who.out .avatar{filter:grayscale(1);opacity:.5}
+.who.out b{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.who-tag span{display:block;white-space:nowrap}
+.who-tag .t-out{color:var(--red)}
+.who-tag .t-on{color:var(--navy)}
+.who.on{border-color:var(--navy);background:#fff3c4;box-shadow:inset 0 0 0 2px var(--navy)}
+.submit-card{text-align:center}
+.btn.big{min-height:56px;font-size:19px;padding:10px 30px;background:var(--red)}
+.submit-card .fb{text-align:left}
+.go-list{list-style:none;margin:8px 0 0;padding:0}
+.go-list li{margin:8px 0 0;font-weight:600}
+
+/* 사건 공개 */
+.reveal-top{text-align:center;margin:8px 0 12px}
+.stamp.big{font-size:30px;padding:4px 22px;border-width:4px;animation:slam .55s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes slam{0%{transform:scale(2.3) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-5deg);opacity:1}}
+.reveal-q{text-align:center;font-weight:800;color:#6b5320;margin:0}
+.culprit{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+.culprit .avatar{width:72px;height:72px;font-size:30px}
+.culprit .sus-name{font-size:26px}
+.reveal-art{max-width:360px;margin:8px auto 0}
+.reveal-art svg{width:100%;height:auto;display:block}
+ul.why{list-style:none;margin:0;padding:0}
+ul.why li{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px dashed var(--line)}
+ul.why li:first-child{border-top:0}
+ul.why .mk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:#8f8f8f;margin-top:2px}
+ul.why li.in{background:#fff3c4;border-radius:10px;padding:10px;border-top:0;margin-top:4px}
+ul.why li.in .mk{background:var(--red)}
+
+footer{max-width:960px;margin:0 auto;padding:0 14px 40px;color:var(--muted);font-size:14px;text-align:center}
+
+/* 가상 실험 애니메이션 */
+@keyframes fall{0%{transform:translateY(-55px);opacity:0}15%{opacity:1}100%{transform:translateY(25px);opacity:1}}
+@keyframes dissolve{0%{transform:translateY(-55px);opacity:0}15%{opacity:1}55%{transform:translateY(18px);opacity:1}100%{transform:translateY(34px);opacity:0}}
+@keyframes appear{to{opacity:1}}
+@keyframes drop{0%{transform:translateY(0);opacity:1}90%{opacity:1}100%{transform:translateY(58px);opacity:0}}
+@keyframes grow{to{transform:scale(1)}}
+@keyframes stream{0%{transform:scaleY(0);opacity:1}45%{transform:scaleY(1);opacity:1}85%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.a-fall{animation:fall 1s ease-in both}
+.a-dissolve{animation:dissolve 1.3s ease-in both}
+.a-cloud{opacity:0;animation:appear .8s ease .7s forwards}
+.a-settle{opacity:0;animation:appear .6s ease 1.1s forwards}
+.a-drop{animation:drop .7s ease-in both}
+.a-spot{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:grow .6s ease-out .65s forwards}
+.a-stream{transform-box:fill-box;transform-origin:center top;animation:stream 1.2s ease-out both}
+.a-pool{opacity:0;animation:appear .5s ease .45s forwards}
+.a-foam{opacity:0;animation:appear .5s ease .8s forwards}
+.a-bub{opacity:0;animation:rise 1.3s ease-out infinite}
+@keyframes wet{to{transform:scaleY(1)}}
+@keyframes move{0%{opacity:0;transform:translateY(0)}15%{opacity:.92}100%{opacity:.92;transform:translateY(var(--dy))}}
+@keyframes fadeout{to{opacity:.12}}
+.a-wet{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0);animation:wet 2.4s ease-out .2s forwards}
+.a-move{animation:move 2.4s ease-out .4s both}
+.a-fade{animation:fadeout 1s ease .5s forwards}
+@media (prefers-reduced-motion: reduce){
+  .a-fall,.a-dissolve,.a-cloud,.a-settle,.a-drop,.a-spot,.a-stream,.a-pool,.a-foam,.a-bub,.a-wet,.a-move,.a-fade{animation-duration:.01s !important;animation-delay:0s !important}
+  .btn,.pill,.tab,.mini,.clue,.who{transition:none}
+  .btn:hover,.clue:hover{transform:none}
+  .stamp.big{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="20" cy="20" r="13" fill="rgba(255,255,255,.12)" stroke="#ffd166" stroke-width="5"/>
+      <line x1="30" y1="30" x2="43" y2="43" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <p class="kicker">과학 수사대 · 사건 파일</p>
+      <h1>사라진 운석 표본 사건</h1>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="수사 메뉴">
+  <div class="wrap">
+    <button class="tab" data-go="case">사건 파일</button>
+    <button class="tab" data-go="suspects">용의자</button>
+    <button class="tab" data-go="ev1">증거 1<span class="sub">흰 가루</span></button>
+    <button class="tab" data-go="ev2">증거 2<span class="sub">발자국</span></button>
+    <button class="tab" data-go="ev3">증거 3<span class="sub">메모 잉크</span></button>
+    <button class="tab" data-go="ev4">증거 4<span class="sub">코코아</span></button>
+    <button class="tab final" data-go="final">최종 추리<span class="sub">범인 지목</span></button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================== 사건 파일 ===================== -->
+<section class="page" id="p-case">
+  <div class="card folder" data-tab="사건 의뢰서">
+    <div class="case-head">
+      <span class="stamp">수사 의뢰</span>
+      <span class="case-no">사건 번호: 축제-01</span>
+    </div>
+    <h2>운석 표본이 사라졌다!</h2>
+    <p class="lead">학교 축제 전날 오후, 과학실 진열장에 있던 전시용 <b>운석 표본</b>이 감쪽같이 사라졌어요. 손바닥만 한 철운석 조각으로, 내일 축제에서 전시할 예정이었지요. 과학 선생님이 우리 <b>과학 수사대</b>에게 사건을 맡겼어요.</p>
+    <h3>사건 시간표</h3>
+    <ul class="timeline">
+      <li><b>오후 4:30</b> 과학 선생님이 진열장의 운석을 확인했어요.</li>
+      <li><b>오후 5:00</b> 과학 선생님이 회의에 갔어요. 축제 준비 때문에 과학실 문은 열어 두었어요.</li>
+      <li><b>오후 6:00</b> 돌아온 과학 선생님이 운석이 없어진 것을 발견했어요. 진열장 옆에 남은 코코아의 온도를 재 보니 <b>39℃</b>였어요.</li>
+    </ul>
+    <div class="note"><b>알아 둘 것</b>
+      <ul>
+        <li>과학실 뒤쪽에는 축제 준비 학생들이 각자 타 마시는 <b>코코아 간식 코너</b>(전기 주전자, 코코아 가루, 컵)가 있어요.</li>
+        <li>과학실 준비실에는 과학동아리가 쓰는 <b>녹말</b> 봉지가 있어요.</li>
+        <li>그 시간에 과학실 근처에서 축제를 준비하던 학생은 <b>5명</b>이에요. <button class="link" data-go="suspects">용의자 보기 →</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>현장에 남은 증거</h3>
+    <div class="grid g2">
+      <button class="clue" data-go="ev1"><span class="num">1</span><span><b>흰 가루</b> <small>(1차시)</small><br>진열장 앞 바닥에 쏟아져 있었어요.</span></button>
+      <button class="clue" data-go="ev2"><span class="num">2</span><span><b>발자국</b> <small>(1차시)</small><br>가루를 밟은 실내화 발자국이 문 쪽으로 이어져 있었어요.</span></button>
+      <button class="clue" data-go="ev3"><span class="num">3</span><span><b>이름 없는 메모</b> <small>(2차시)</small><br>진열장 위에 검정 펜으로 쓴 메모가 있었어요.</span></button>
+      <button class="clue" data-go="ev4"><span class="num">4</span><span><b>식은 코코아</b> <small>(2차시)</small><br>진열장 옆에 반쯤 남은 코코아가 있었어요.</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>수사대의 임무</h3>
+    <p>증거 4개를 과학적으로 분석해서 용의자를 <b>한 명씩 제외</b>하세요. 끝까지 남는 한 사람이 운석을 가져간 사람이에요.</p>
+    <p class="rule">규칙: "느낌"이 아니라 증거로 판단해요!</p>
+    <p>증거 분석이 끝나면 <button class="link" data-go="final">최종 추리</button> 화면에서 범인을 지목해요. (3차시)</p>
+    <h3>모둠 역할 나누기</h3>
+    <div class="grid roles">
+      <div class="role"><b>수사반장</b><span>진행과 시간 관리</span></div>
+      <div class="role"><b>기록원</b><span>수사 노트 쓰기</span></div>
+      <div class="role"><b>분석가</b><span>화면 속 실험 조작</span></div>
+      <div class="role"><b>발표자</b><span>추리 발표</span></div>
+    </div>
+    <p class="small" style="margin-top:8px">모둠이 4명보다 적으면 역할을 겹쳐 맡아요.</p>
+  </div>
+</section>
+
+<!-- ===================== 용의자 ===================== -->
+<section class="page" id="p-suspects">
+  <div class="card folder" data-tab="용의자 명단">
+    <h2>용의자 5명</h2>
+    <p>오후 5시~6시에 과학실 근처에서 축제를 준비하던 학생들이에요. 증거를 하나씩 분석하면서 이 카드와 비교해 보세요.</p>
+    <div class="note"><b>축제 사인펜이란?</b> 학생회가 아침에 축제 준비 학생 모두에게 나눠 준, 같은 제품의 <b>검정 수성 사인펜</b>이에요.</div>
+    <div class="grid sus-grid" id="susList"></div>
+    <p class="small" style="margin-top:12px">※ 이 이야기와 인물은 모두 지어낸 것이에요.</p>
+  </div>
+</section>
+
+<!-- ===================== 증거 1 ===================== -->
+<section class="page" id="p-ev1">
+  <div class="card folder" data-tab="증거 1">
+    <h2>증거 1. 흰 가루</h2>
+    <p>진열장 앞 바닥에 흰 가루가 쏟아져 있었어요. 축제 준비물 중 흰 가루는 <b>소금, 설탕, 녹말, 베이킹소다</b> 네 가지예요. 증거 가루는 이 중 무엇일까요?</p>
+    <div class="howto"><b>실험 방법</b> ① 가루를 고르고 ② 시험 버튼을 눌러요. 결과는 아래 <b>관찰 기록표</b>에 저절로 적혀요. 증거 가루와 결과가 똑같은 가루를 찾아보세요!</div>
+  </div>
+
+  <div class="lab">
+    <div class="card">
+      <h3>① 가루 고르기</h3>
+      <div class="pills" id="samplePills"></div>
+      <h3 style="margin-top:16px">② 시험하기</h3>
+      <div class="pills tests">
+        <button class="btn test" data-test="water">물에 넣고 젓기</button>
+        <button class="btn test" data-test="iodine">아이오딘-아이오딘화 칼륨 용액 떨어뜨리기</button>
+        <button class="btn test" data-test="vinegar">식초 붓기</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stage-cap" id="stageCap">가상 실험대</div>
+      <div class="stage" id="stage"></div>
+      <div class="result" id="result" aria-live="polite">가루를 고르고 시험 버튼을 눌러 보세요.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>관찰 기록표</h3>
+    <div class="tbl-wrap"><table class="rec" id="recTable"></table></div>
+    <details class="help">
+      <summary>실험 결과, 이렇게 해석해요</summary>
+      <ul>
+        <li><b>물</b>: 가루가 녹으면 물이 투명해져요. 녹지 않는 가루는 물을 뿌옇게 만들고, 시간이 지나면 바닥에 가라앉아요.</li>
+        <li><b>아이오딘-아이오딘화 칼륨 용액</b>: 황갈색 용액이에요. <b>녹말</b>을 만나면 <b>청람색</b>(푸른빛이 도는 검은색)으로 변해요. 그래서 녹말이 있는지 알아볼 때 써요.</li>
+        <li><b>식초</b>: 베이킹소다에 식초를 부으면 이산화 탄소 기체가 생겨서 거품이 일어나요.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>③ 증거 가루의 정체는?</h3>
+    <div class="pills" id="quiz1">
+      <button class="pill" data-ans="salt">소금</button>
+      <button class="pill" data-ans="sugar">설탕</button>
+      <button class="pill" data-ans="starch">녹말</button>
+      <button class="pill" data-ans="soda">베이킹소다</button>
+    </div>
+    <div class="fb" id="fbq1" aria-live="polite"></div>
+    <div class="memo done-box" id="memo1">📝 수사 노트에 적기: <button class="link" data-go="suspects">용의자 카드</button>의 "만진 가루"를 보고, 증거 1로 <b>제외되는 사람</b>을 찾아 적어요.</div>
+  </div>
+  <p class="small">※ 화면 속 가상 실험이에요. 실제 실험은 선생님과 함께 하고, 실험 재료는 절대 맛보지 않아요.</p>
+</section>
+
+<!-- ===================== 증거 2 ===================== -->
+<section class="page" id="p-ev2">
+  <div class="card folder" data-tab="증거 2">
+    <h2>증거 2. 발자국</h2>
+    <p>쏟아진 녹말 가루를 밟은 <b>실내화 발자국</b>이 문 쪽으로 이어져 있었어요. 가장 또렷한 발자국 하나 옆에 자를 놓고 사진을 찍었어요. 발자국으로 범인의 키를 추정해 봐요!</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h3><span class="stepno">1</span>발자국 길이 재기</h3>
+    <p>뒤꿈치 끝부터 앞코 끝까지 발자국의 길이는 몇 cm인가요? (자의 눈금 단위: cm)</p>
+    <div class="foot-wrap" id="footSvg"></div>
+    <div class="inrow"><input class="num" id="in1" type="text" inputmode="decimal" autocomplete="off" aria-label="발자국 길이(cm)" placeholder="숫자"><span>cm</span>
+      <button class="btn" data-check="1">확인</button><button class="btn alt" data-hint="1">힌트</button></div>
+    <div class="fb" id="fb1" aria-live="polite"></div><div class="hint" id="h1"></div>
+  </div>
+
+  <div class="card step locked" id="s2">
+    <h3><span class="stepno">2</span>실제 발 길이 구하기</h3>
+    <p>실내화는 발보다 조금 더 커요. <b>이 사건에서는 "실내화 자국은 실제 발보다 약 2cm 길다"고 가정해요.</b> 발자국 주인의 실제 발 길이는 약 몇 cm일까요?</p>
+    <div class="inrow"><input class="num" id="in2" type="text" inputmode="decimal" autocomplete="off" aria-label="실제 발 길이(cm)" placeholder="숫자"><span>cm</span>
+      <button class="btn" data-check="2">확인</button><button class="btn alt" data-hint="2">힌트</button></div>
+    <div class="fb" id="fb2" aria-live="polite"></div><div class="hint" id="h2"></div>
+  </div>
+
+  <div class="card step locked" id="s3">
+    <h3><span class="stepno">3</span>발 길이와 키의 관계 찾기</h3>
+    <p>선생님 8명의 발 길이와 키를 쟀어요. 사람마다 <b>발 길이 ÷ 키</b>를 계산하면 어떤 수가 나올까요? 먼저 직접 계산해 보고, 그다음 "결과 보기"로 확인해요.</p>
+    <div class="tbl-wrap"><table class="rec ratio"><thead><tr><th>선생님</th><th>발 길이(cm)</th><th>키(cm)</th><th>발 길이 ÷ 키</th></tr></thead><tbody id="ratioBody"></tbody></table></div>
+    <p class="small" style="margin-top:6px">※ 수업을 위해 만든 가상 자료예요.</p>
+    <p style="margin-top:10px"><b>발 길이 ÷ 키는 대략 얼마인가요?</b> (소수로 답해요)</p>
+    <div class="inrow"><input class="num" id="in3" type="text" inputmode="decimal" autocomplete="off" aria-label="발 길이 나누기 키" placeholder="예: 0.5">
+      <button class="btn" data-check="3">확인</button><button class="btn alt" data-hint="3">힌트</button></div>
+    <div class="fb" id="fb3" aria-live="polite"></div><div class="hint" id="h3"></div>
+  </div>
+
+  <div class="card step calc locked" id="calcCard">
+    <h3>나눗셈 계산기</h3>
+    <div class="inrow">
+      <input class="num" id="ca" type="text" inputmode="decimal" autocomplete="off" aria-label="나눠지는 수"><span>÷</span>
+      <input class="num" id="cb" type="text" inputmode="decimal" autocomplete="off" aria-label="나누는 수"><span>=</span>
+      <span class="out" id="co" aria-live="polite">?</span>
+    </div>
+    <div class="inrow"><button class="btn" id="calcBtn" style="background:#ffd166;color:#1d2847">계산하기</button></div>
+  </div>
+
+  <div class="card step locked" id="s4">
+    <h3><span class="stepno">4</span>키 추정하기</h3>
+    <p>발 길이가 키의 약 15%라면, 실제 발 길이가 <b>24cm</b>인 발자국 주인의 키는 약 몇 cm일까요?</p>
+    <div class="inrow"><input class="num" id="in4" type="text" inputmode="decimal" autocomplete="off" aria-label="추정한 키(cm)" placeholder="숫자"><span>cm</span>
+      <button class="btn" data-check="4">확인</button><button class="btn alt" data-hint="4">힌트</button></div>
+    <div class="fb" id="fb4" aria-live="polite"></div><div class="hint" id="h4"></div>
+  </div>
+
+  <div class="card step locked" id="s5">
+    <h3><span class="stepno">5</span>추정에는 오차가 있어요</h3>
+    <p>발 길이와 키의 관계는 사람마다 조금씩 달라요. 실제 연구에서도 발 길이로 추정한 키는 실제 키와 <b>9cm 정도</b> 차이 날 수 있다고 해요. 그래서 추정한 키는 한 숫자가 아니라 <b>범위</b>로 말해요.</p>
+    <p>추정한 키 <b>160cm</b>에서 9cm를 빼고, 9cm를 더해 범위를 구해 보세요.</p>
+    <div class="inrow">
+      <input class="num" id="in5a" type="text" inputmode="decimal" autocomplete="off" aria-label="범위의 가장 작은 키(cm)" placeholder="작은 키"><span>cm ~</span>
+      <input class="num" id="in5b" type="text" inputmode="decimal" autocomplete="off" aria-label="범위의 가장 큰 키(cm)" placeholder="큰 키"><span>cm</span>
+      <button class="btn" data-check="5">확인</button><button class="btn alt" data-hint="5">힌트</button></div>
+    <div class="fb" id="fb5" aria-live="polite"></div><div class="hint" id="h5"></div>
+    <div class="done-box" id="done5">
+      <div class="nl-wrap" id="nlSvg"></div>
+      <div class="memo">📝 수사 노트에 적기: <button class="link" data-go="suspects">용의자 카드</button>의 키를 보고, 이 범위(151~169cm)를 <b>벗어나는 사람</b>을 찾아 증거 2로 제외되는 사람에 적어요.</div>
+      <div class="note"><b>함께 생각해요</b> 증거 2만으로는 왜 범인을 한 명으로 좁힐 수 없을까요?</div>
+      <p class="small">참고: 발 길이로 키를 추정하는 연구에서, 가장 좋은 방법을 써도 추정한 키가 실제와 ±8.6cm 정도 차이 날 수 있다고 보고되었어요. (Gordon &amp; Buikstra, 1992)</p>
+    </div>
+  </div>
+
+  <div class="card done-box" id="endCard">
+    <h3>오늘의 수사 끝!</h3>
+    <p>증거 1·2로 제외한 사람을 빼면, 용의자는 몇 명 남았나요? 수사 노트에 적어 두세요. 다음 시간에는 <b>증거 3(메모의 잉크)</b>과 <b>증거 4(식은 코코아)</b>를 분석해요.</p>
+  </div>
+</section>
+
+<!-- ===================== 증거 3 ===================== -->
+<section class="page" id="p-ev3">
+  <div class="card folder" data-tab="증거 3">
+    <h2>증거 3. 메모의 잉크</h2>
+    <p>진열장 위에 이름 없는 메모가 있었어요. 검정 펜으로 쓴 메모예요. 어떤 펜으로 썼는지 알아내면 범인을 좁힐 수 있어요!</p>
+    <div class="note-paper" role="img" aria-label="현장에서 발견한 메모: 운석은 내가 잠깐 데려갈게. 축제 때 꼭 돌려놓을게!">운석은 내가 잠깐 데려갈게.<br>축제 때 꼭 돌려놓을게! :)</div>
+    <div class="howto"><b>실험 방법: 종이 크로마토그래피</b> 거름종이 띠 6개의 아래쪽에 연필로 선을 긋고, 메모의 잉크와 용의자 5명의 펜으로 각각 점을 찍었어요. 잉크 점은 물에 잠기지 않게 물 높이보다 위에 찍었어요. 이제 띠의 끝을 물에 담가 볼까요?</div>
+  </div>
+
+  <div class="card">
+    <div class="stage-cap">거름종이 띠 6개 (용매: 물)</div>
+    <div class="stage" id="chromaStage"></div>
+    <div class="inrow center"><button class="btn" id="chromaRun">물에 담그기</button><button class="btn alt" id="chromaReset">처음으로</button></div>
+    <div class="result" id="chromaResult" aria-live="polite">아직 물에 담그지 않았어요.</div>
+    <p class="small">※ 나뉜 색의 순서와 위치는 이 사건을 위해 정한 가상 결과예요. 실제로는 펜 제품마다 달라요.</p>
+  </div>
+
+  <div class="card">
+    <h3>관찰 기록표</h3>
+    <div class="tbl-wrap"><table class="rec" id="chromaTable"></table></div>
+    <details class="help">
+      <summary>실험 결과, 이렇게 해석해요</summary>
+      <ul>
+        <li><b>크로마토그래피</b>: 검정 잉크에는 여러 색소가 섞여 있을 수 있어요. 색소마다 용매(물)를 따라 이동하는 빠르기가 달라서 서로 다른 높이로 나뉘어요.</li>
+        <li><b>수성 잉크</b>: 물에 녹는 잉크예요. 물을 따라 올라가며 여러 색으로 나뉘어요.</li>
+        <li><b>유성 잉크</b>: 물에 잘 녹지 않는 잉크예요. 물이 지나가도 처음 점 그대로 남아요.</li>
+        <li>나뉜 모양이 똑같으면 같은 종류의 잉크일 가능성이 커요.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>메모는 어떤 잉크로 썼을까?</h3>
+    <div class="pills" id="quiz3">
+      <button class="pill" data-ans="water">수성 잉크</button>
+      <button class="pill" data-ans="oil">유성 잉크</button>
+    </div>
+    <div class="fb" id="fbq3" aria-live="polite"></div>
+    <div class="memo done-box" id="memo3">📝 수사 노트에 적기: <button class="link" data-go="suspects">용의자 카드</button>의 "쓰는 펜"을 보고, 메모 잉크와 결과가 <b>다르게</b> 나온 펜을 쓴 사람을 증거 3으로 제외되는 사람에 적어요.</div>
+  </div>
+</section>
+
+<!-- ===================== 증거 4 ===================== -->
+<section class="page" id="p-ev4">
+  <div class="card folder" data-tab="증거 4">
+    <h2>증거 4. 식은 코코아</h2>
+    <p>진열장 옆에 반쯤 남은 코코아가 있었어요. 범인이 간식 코너에서 코코아를 타 놓고 운석을 꺼낸 것 같아요. 오후 6:00에 과학 선생님이 재 보니 <b>39℃</b>였어요. 코코아를 탄 시각을 알아내면, 그때 누가 어디에 있었는지 따져 볼 수 있어요!</p>
+    <div class="howto"><b>수사대의 실험</b> 간식 코너에서 같은 컵에 같은 양의 코코아를 탔어요(처음 약 80℃). 실내(20℃)에 두고 10분마다 온도를 쟀어요.</div>
+  </div>
+
+  <div class="card">
+    <h3>코코아가 식는 그래프</h3>
+    <div class="tbl-wrap"><table class="rec cocoa" id="cocoaTable"></table></div>
+    <div class="graph-wrap" id="graphSvg"></div>
+    <div class="probe">
+      <label for="probe"><b>시간 막대</b>를 움직여 온도를 읽어 보세요.</label>
+      <input type="range" id="probe" min="0" max="60" step="1" value="0" aria-label="시간 막대: 지난 시간(분)">
+      <div class="probe-out" id="probeOut" aria-live="polite"></div>
+    </div>
+    <p class="small">※ 수업을 위해 만든 가상 실험 자료예요. 실제로는 컵과 양에 따라 달라요.</p>
+  </div>
+
+  <div class="card step" id="sc1">
+    <h3><span class="stepno">1</span>39℃가 되기까지 걸린 시간</h3>
+    <p>처음 80℃였던 코코아가 <b>39℃</b>가 되기까지 약 몇 분 걸렸나요?</p>
+    <div class="inrow"><input class="num" id="inc1" type="text" inputmode="decimal" autocomplete="off" aria-label="걸린 시간(분)" placeholder="숫자"><span>분</span>
+      <button class="btn" data-check="c1">확인</button><button class="btn alt" data-hint="c1">힌트</button></div>
+    <div class="fb" id="fbc1" aria-live="polite"></div><div class="hint" id="hc1"></div>
+  </div>
+
+  <div class="card step locked" id="sc2">
+    <h3><span class="stepno">2</span>코코아를 탄 시각</h3>
+    <p>오후 6:00에 39℃였어요. 코코아를 탄 시각은 언제일까요?</p>
+    <div class="inrow"><span>오후</span>
+      <input class="num short" id="inc2a" type="text" inputmode="numeric" autocomplete="off" aria-label="시" placeholder="시"><span>시</span>
+      <input class="num short" id="inc2b" type="text" inputmode="numeric" autocomplete="off" aria-label="분" placeholder="분"><span>분</span>
+      <button class="btn" data-check="c2">확인</button><button class="btn alt" data-hint="c2">힌트</button></div>
+    <div class="fb" id="fbc2" aria-live="polite"></div><div class="hint" id="hc2"></div>
+  </div>
+
+  <div class="card done-box" id="ev4done">
+    <h3>사건 시각 정리</h3>
+    <p>그래프를 읽을 때 몇 분쯤 오차가 생길 수 있어요. 그래서 코코아를 탄 시각은 <b>오후 5:20쯤</b>, 넉넉히 <b>오후 5:10~5:30</b> 사이로 봐요.</p>
+    <div class="memo">📝 수사 노트에 적기: <button class="link" data-go="suspects">용의자 카드</button>의 "오후 5:10~5:30에 한 일"을 보고, 이 시간에 <b>다른 곳에 있었던 것이 확인된</b> 사람을 증거 4로 제외되는 사람에 적어요.</div>
+  </div>
+
+  <div class="card step locked" id="sc3">
+    <h3><span class="stepno">3</span>함께 배울 점: 언제 더 빨리 식을까?</h3>
+    <p>코코아의 온도가 더 많이 내려간 때는 언제인가요?</p>
+    <div class="pills" id="quiz4">
+      <button class="pill" data-ans="first">처음 10분 (0→10분)</button>
+      <button class="pill" data-ans="last">마지막 10분 (50→60분)</button>
+      <button class="pill" data-ans="same">둘이 같다</button>
+    </div>
+    <div class="fb" id="fbq4" aria-live="polite"></div>
+  </div>
+
+  <div class="card done-box" id="endCard2">
+    <h3>오늘의 수사 끝!</h3>
+    <p>증거 4개로 제외한 사람을 모두 빼면, 누가 남았나요? 모둠의 추리와 근거를 수사 노트에 정리해 두세요. 다음 시간에는 추리를 발표하고 <b>최종 추리</b> 화면에서 범인을 지목해요.</p>
+  </div>
+</section>
+
+<!-- ===================== 최종 추리 ===================== -->
+<section class="page" id="p-final">
+  <div id="finalForm">
+    <div class="card folder" data-tab="수사 보고서">
+      <h2>최종 추리: 운석을 가져간 사람은?</h2>
+      <p>모둠의 추리를 발표한 뒤, 수사 노트를 보며 보고서를 채워요. <b>근거</b>(증거마다 제외한 사람)와 <b>범인</b>을 모두 맞혀야 사건이 풀려요.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="stepno">1</span>증거마다 제외한 사람</h3>
+      <p>증거마다 그 증거로 <b>제외되는 사람</b>을 한 명씩 골라요.</p>
+      <div id="elimRows"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="stepno">2</span>운석을 가져간 사람</h3>
+      <p>위에서 제외한 사람에게는 ✕ 표시가 붙어요. 끝까지 남은 사람을 골라요.</p>
+      <div class="who-grid" id="whoGrid"></div>
+    </div>
+
+    <div class="card submit-card">
+      <button class="btn big" id="submitReport">수사 보고서 제출</button>
+      <div class="fb" id="fbFinal" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="reveal" hidden></div>
+</section>
+
+</main>
+
+<footer>이 이야기와 인물은 모두 지어낸 것이에요. 이 화면은 아무것도 저장하거나 보내지 않아요. 새로 고침하면 처음 상태로 돌아가요.</footer>
+
+<noscript><p style="text-align:center;padding:20px">이 활동은 자바스크립트가 켜져 있어야 작동해요.</p></noscript>
+
+<script>
+// ===== 선생님이 바꿀 수 있는 곳 =====
+// 용의자 이름이 우리 학교 학생과 겹치면 따옴표 안의 이름만 바꾸세요.
+const NAMES = { A: '서하람', B: '윤가온', C: '진다솜', D: '표이든', E: '남궁별' };
+// =====================================
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- 용의자 (사건설계.md 3절) ---------- */
+const SUSPECTS = [
+  { id:'A', color:'#d9734f', grade:'2학년', club:'과학동아리', booth:'화산 폭발 실험', powder:'베이킹소다', height:159, pen:'축제 사인펜 (수성)',
+    say:'준비실에서 혼자 부스를 꾸미고 있었어요.', check:'본 사람 없음', verified:false },
+  { id:'B', color:'#3d8b7d', grade:'3학년', club:'미술부', booth:'한지 공예', powder:'녹말 (녹말풀을 직접 쑴)', height:182, pen:'축제 사인펜 (수성)',
+    say:'미술실에서 혼자 녹말풀을 쑤고 있었어요.', check:'본 사람 없음', verified:false },
+  { id:'C', color:'#b9852a', grade:'2학년', club:'요리부', booth:'운석 쿠키', powder:'녹말, 설탕', height:161, pen:'축제 사인펜 (수성)',
+    say:'가사실에서 혼자 반죽을 하고 있었어요.', check:'본 사람 없음', verified:false },
+  { id:'D', color:'#6a5acd', grade:'2학년', club:'과학동아리', booth:'우블렉(녹말 물) 체험', powder:'녹말', height:163, pen:'자기 유성 매직',
+    penNote:'아침에 축제 사인펜을 잃어버려서 하루 종일 자기 검정 유성 매직만 썼어요. (같은 부스 친구들 증언)',
+    say:'복도에서 부스 표지판을 만들고 있었어요.', check:'본 사람 없음', verified:false },
+  { id:'E', color:'#c9485b', grade:'1학년', club:'요리부', booth:'운석 쿠키', powder:'녹말, 설탕', height:157, pen:'축제 사인펜 (수성)',
+    say:'방송실에서 축제 홍보 방송을 녹음했어요.', check:'4:50~5:50 방송실에 있었음 (방송부 선생님과 녹음 파일 기록으로 확인됨)', verified:true }
+];
+
+function renderSuspects(){
+  $('susList').innerHTML = SUSPECTS.map(s => `
+    <article class="sus">
+      <div class="sus-head">
+        <div class="avatar" style="background:${s.color}" aria-hidden="true">${s.id}</div>
+        <div><div class="sus-name">${s.id}. ${esc(NAMES[s.id])}</div><div class="sus-sub">${s.grade} · ${s.club}</div></div>
+      </div>
+      <dl>
+        <dt>축제 부스</dt><dd>${s.booth}</dd>
+        <dt>만진 가루</dt><dd>${s.powder}</dd>
+        <dt>키</dt><dd>${s.height}cm</dd>
+        <dt>쓰는 펜</dt><dd>${s.pen}</dd>
+      </dl>
+      ${s.penNote ? `<p class="pen-note">${s.penNote}</p>` : ''}
+      <div class="quote"><b>오후 5:10~5:30에 한 일</b><span class="q">"${s.say}"</span><span class="${s.verified ? 'verified' : 'unverified'}">${s.verified ? '✔ ' : ''}${s.check}</span></div>
+    </article>`).join('');
+}
+
+/* ---------- 화면 이동 ---------- */
+const PAGES = ['case','suspects','ev1','ev2','ev3','ev4','final'];
+function go(id){
+  if (!PAGES.includes(id)) id = 'case';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.go === id;
+    t.classList.toggle('on', on);
+    if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+  });
+  if (location.hash !== '#' + id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); go(g.dataset.go); }
+});
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+/* ---------- 증거 1: 흰 가루 가상 실험 (사건설계.md 4절) ---------- */
+const SAMPLES = [
+  { id:'salt',   name:'소금',      type:'dissolve' },
+  { id:'sugar',  name:'설탕',      type:'dissolve' },
+  { id:'starch', name:'녹말',      type:'starch' },
+  { id:'soda',   name:'베이킹소다', type:'soda' },
+  { id:'evi',    name:'증거 가루',  type:'starch', evi:true }
+];
+const TESTS = { water:'물', iodine:'아이오딘 용액', vinegar:'식초' };
+const TEST_FULL = { water:'물에 넣고 젓기', iodine:'아이오딘-아이오딘화 칼륨 용액 떨어뜨리기', vinegar:'식초 붓기' };
+let curSample = 'salt';
+let labTimer = null;
+const tested = {};
+
+function outcome(test, s){
+  if (test === 'water') return s.type === 'starch'
+    ? { short:'뿌옇게 흐려짐', long:'가루가 녹지 않고 물이 <b>뿌옇게 흐려졌어요</b>. 가만히 두면 바닥에 가라앉아요.', cls:'c-cloud' }
+    : { short:'녹아서 투명해짐', long:'가루가 녹아서 물이 <b>투명해졌어요</b>.', cls:'' };
+  if (test === 'iodine') return s.type === 'starch'
+    ? { short:'청람색으로 변함', long:'가루가 <b>청람색</b>(푸른빛이 도는 검은색)으로 변했어요!', cls:'c-blue' }
+    : { short:'청람색 아님', long:'용액이 묻었지만 <b>청람색으로 변하지 않았어요</b>.', cls:'' };
+  return s.type === 'soda'
+    ? { short:'거품 생김', long:'부글부글! <b>거품(기체)</b>이 생겼어요.', cls:'c-bub' }
+    : { short:'거품 없음', long:'식초에 젖기만 하고 <b>거품은 생기지 않았어요</b>.', cls:'' };
+}
+
+const SVG_OPEN = '<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="가상 실험 그림">';
+const TABLE_TOP = '<rect x="0" y="202" width="320" height="18" fill="#e9dfc7"/>';
+const DISH = '<ellipse cx="160" cy="176" rx="100" ry="24" fill="#e9f1f8" stroke="#9fb2c9" stroke-width="2"/><ellipse cx="160" cy="171" rx="86" ry="17" fill="#f8fbfe"/>';
+const MOUND = '<ellipse cx="160" cy="166" rx="50" ry="12" fill="#fbfbf7" stroke="#d6d6cf"/>';
+
+function svgIdle(){
+  return SVG_OPEN + TABLE_TOP + DISH +
+    '<text x="160" y="110" text-anchor="middle" font-size="64" font-weight="900" fill="#d8cfb8">?</text></svg>';
+}
+function svgWater(s){
+  const cloudy = s.type === 'starch';
+  const pts = [[130,78],[142,70],[150,82],[160,72],[170,80],[178,69],[188,77],[155,64],[166,86],[137,86],[184,86],[147,74]];
+  const parts = pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#b9b9b9" stroke-width=".8"/>`).join('');
+  let settled = '';
+  if (cloudy) for (let i = 0; i < 14; i++) settled += `<circle cx="${111 + i * 7.3}" cy="${193 - (i % 3)}" r="2.6" fill="#f4f4f0" stroke="#c8c8c0" stroke-width=".6"/>`;
+  const marks = [120,140,160,180].map(y => `<line x1="200" y1="${y}" x2="214" y2="${y}"/>`).join('');
+  return SVG_OPEN + TABLE_TOP +
+    '<rect x="103" y="100" width="114" height="98" fill="#d6ecfb"/>' +
+    (cloudy ? '<rect class="a-cloud" x="103" y="100" width="114" height="98" fill="#eeede7"/>' : '') +
+    `<g class="${cloudy ? 'a-fall' : 'a-dissolve'}">${parts}</g>` +
+    (cloudy ? `<g class="a-settle">${settled}</g>` : '') +
+    '<path d="M97,52 L100,58 L100,192 Q100,200 108,200 L212,200 Q220,200 220,192 L220,58 L223,52" fill="none" stroke="#6b7a99" stroke-width="3" stroke-linejoin="round"/>' +
+    `<g stroke="#9aa8c0" stroke-width="1.5">${marks}</g></svg>`;
+}
+function svgIodine(s){
+  const blue = s.type === 'starch';
+  return SVG_OPEN + TABLE_TOP + DISH + MOUND +
+    '<rect x="148" y="8" width="24" height="16" rx="8" fill="#454b57"/>' +
+    '<rect x="151" y="22" width="18" height="56" rx="4" fill="#eef4fa" stroke="#8a9bb3" stroke-width="2"/>' +
+    '<rect x="153" y="44" width="14" height="32" fill="#b8742a" fill-opacity=".85"/>' +
+    '<path d="M153,78 L167,78 L162,98 L158,98 Z" fill="#eef4fa" stroke="#8a9bb3" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle class="a-drop" cx="160" cy="104" r="5" fill="#b8742a"/>' +
+    `<ellipse class="a-spot" cx="160" cy="164" rx="${blue ? 36 : 18}" ry="${blue ? 8 : 4.5}" fill="${blue ? '#1b2350' : '#c99a5e'}"/></svg>`;
+}
+function svgVinegar(s){
+  const bub = s.type === 'soda';
+  let bubbles = '';
+  if (bub) {
+    const xs = [128,140,150,158,166,174,184,192,134,146,170,180];
+    bubbles = xs.map((x, i) => `<circle class="a-bub" style="animation-delay:${(0.7 + i * 0.12).toFixed(2)}s" cx="${x}" cy="${160 - (i % 3) * 4}" r="${3.5 + (i % 3) * 1.5}" fill="#dff0fc" stroke="#3f86c4" stroke-width="1.6"/>`).join('');
+  }
+  return SVG_OPEN + TABLE_TOP + DISH + MOUND +
+    '<g transform="rotate(-38 236 62)">' +
+      '<rect x="214" y="30" width="44" height="58" rx="5" fill="#fffdf3" stroke="#8a9bb3" stroke-width="2"/>' +
+      '<rect x="216" y="50" width="40" height="36" fill="#f1e3a6"/>' +
+      '<text x="236" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5a1e">식초</text>' +
+    '</g>' +
+    '<rect class="a-stream" x="195" y="52" width="7" height="112" rx="3" fill="#ead58a"/>' +
+    '<ellipse class="a-pool" cx="160" cy="171" rx="66" ry="12" fill="#f1e3a6" fill-opacity=".85"/>' +
+    (bub ? '<ellipse class="a-foam" cx="160" cy="163" rx="48" ry="12" fill="#f4faff" stroke="#3f86c4" stroke-width="1.4" stroke-dasharray="3 2"/>' : '') +
+    bubbles + '</svg>';
+}
+
+function renderSamplePills(){
+  $('samplePills').innerHTML = SAMPLES.map(s =>
+    `<button class="pill${s.evi ? ' evi' : ''}${s.id === curSample ? ' on' : ''}" data-sample="${s.id}">${s.name}</button>`).join('');
+}
+function renderRecTable(){
+  let h = '<thead><tr><th>가루</th>' + Object.values(TESTS).map(t => `<th>${t}</th>`).join('') + '</tr></thead><tbody>';
+  for (const s of SAMPLES) {
+    h += `<tr class="${s.evi ? 'evi' : ''}"><th>${s.name}</th>` +
+      Object.keys(TESTS).map(t => `<td id="c-${s.id}-${t}"><span class="q-mark">?</span></td>`).join('') + '</tr>';
+  }
+  $('recTable').innerHTML = h + '</tbody>';
+}
+function runTest(test){
+  const s = SAMPLES.find(x => x.id === curSample);
+  document.querySelectorAll('.btn.test').forEach(b => b.classList.toggle('on', b.dataset.test === test));
+  $('stageCap').textContent = `${s.name} + ${TEST_FULL[test]}`;
+  $('stage').innerHTML = test === 'water' ? svgWater(s) : test === 'iodine' ? svgIodine(s) : svgVinegar(s);
+  $('result').innerHTML = '관찰하는 중…';
+  clearTimeout(labTimer);
+  labTimer = setTimeout(() => {
+    const r = outcome(test, s);
+    $('result').innerHTML = r.long;
+    const cell = $(`c-${s.id}-${test}`);
+    cell.textContent = r.short;
+    cell.className = r.cls;
+    tested[s.id + '-' + test] = true;
+  }, 1300);
+}
+$('samplePills').addEventListener('click', e => {
+  const b = e.target.closest('[data-sample]');
+  if (!b) return;
+  curSample = b.dataset.sample;
+  renderSamplePills();
+  $('stage').innerHTML = svgIdle();
+  $('stageCap').textContent = SAMPLES.find(x => x.id === curSample).name + ' 준비 완료';
+  $('result').textContent = '이제 시험 버튼을 눌러 보세요.';
+});
+document.querySelectorAll('.btn.test').forEach(b => b.addEventListener('click', () => runTest(b.dataset.test)));
+
+$('quiz1').addEventListener('click', e => {
+  const b = e.target.closest('[data-ans]');
+  if (!b) return;
+  const fb = $('fbq1');
+  const eviTested = Object.keys(TESTS).some(t => tested['evi-' + t]);
+  document.querySelectorAll('#quiz1 .pill').forEach(p => p.classList.toggle('on', p === b));
+  if (!eviTested) { fb.className = 'fb no'; fb.innerHTML = '먼저 <b>증거 가루</b>로 실험해 보세요!'; return; }
+  const a = b.dataset.ans;
+  if (a === 'starch') {
+    fb.className = 'fb ok';
+    fb.innerHTML = '정답! 증거 가루는 <b>녹말</b>이에요. 네 가루 중 물에서 뿌옇게 흐려지고, 아이오딘-아이오딘화 칼륨 용액에서 청람색으로 변하는 것은 녹말뿐이에요.';
+    $('memo1').classList.add('show');
+  } else {
+    fb.className = 'fb no';
+    fb.innerHTML = a === 'soda'
+      ? '다시 생각해 봐요. 식초를 부었을 때 증거 가루에서 거품이 생겼나요?'
+      : '다시 생각해 봐요. 물에 넣었을 때 증거 가루는 투명해졌나요? 아이오딘 용액 결과도 비교해 봐요.';
+    $('memo1').classList.remove('show');
+  }
+});
+
+/* ---------- 증거 2: 발자국 (사건설계.md 4절) ---------- */
+function footprintSVG(){
+  const x0 = 20, k = 11; // 1cm = 11
+  let ticks = '';
+  for (let i = 0; i <= 60; i++) {
+    const cm = i / 2, x = x0 + cm * k;
+    const len = i % 10 === 0 ? 18 : (i % 2 === 0 ? 11 : 6);
+    ticks += `<line x1="${x}" y1="104" x2="${x}" y2="${104 + len}" stroke="#5a4510" stroke-width="${i % 10 === 0 ? 1.6 : 1}"/>`;
+    if (i % 10 === 0) ticks += `<text x="${x}" y="141" text-anchor="middle" font-size="12" font-weight="700" fill="#3d2f0a">${cm}</text>`;
+  }
+  let seed = 7, dust = '';
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 70; i++) {
+    const x = 10 + rnd() * 350, y = 6 + rnd() * 90;
+    dust += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + rnd() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.25 + rnd() * 0.5).toFixed(2)}"/>`;
+  }
+  return '<svg viewBox="0 0 370 152" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="자 옆에 놓인 실내화 발자국 사진">' +
+    '<defs><pattern id="tread" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#f3efe4"/><rect width="3.5" height="9" fill="#cfc7b4"/></pattern></defs>' +
+    '<rect x="0" y="0" width="370" height="100" rx="8" fill="#4b505d"/>' + dust +
+    '<path d="M20,50 C20,34 30,30 46,30 C80,30 110,36 150,36 C200,34 240,26 270,26 C295,26 306,38 306,50 C306,64 294,74 268,74 C230,74 200,70 160,66 C120,64 80,70 46,70 C30,70 20,66 20,50 Z" fill="url(#tread)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>' +
+    '<line x1="20" y1="20" x2="20" y2="104" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+    '<line x1="306" y1="20" x2="306" y2="104" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+    '<text x="25" y="16" font-size="11" font-weight="700" fill="#ffd166">뒤꿈치</text>' +
+    '<text x="301" y="16" text-anchor="end" font-size="11" font-weight="700" fill="#ffd166">앞코</text>' +
+    '<rect x="8" y="102" width="354" height="46" rx="4" fill="#f6d55c" stroke="#b8962e"/>' + ticks + '</svg>';
+}
+function numberLineSVG(){
+  const X = h => 20 + (h - 140) * 6.4;
+  let t = '';
+  for (let h = 140; h <= 190; h += 5) {
+    t += `<line x1="${X(h)}" y1="52" x2="${X(h)}" y2="${h % 10 === 0 ? 64 : 59}" stroke="#333" stroke-width="1.4"/>`;
+    if (h % 10 === 0) t += `<text x="${X(h)}" y="80" text-anchor="middle" font-size="12" fill="#333">${h}</text>`;
+  }
+  return '<svg viewBox="0 0 360 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="추정한 키의 범위: 151cm부터 169cm까지">' +
+    `<rect x="${X(151)}" y="34" width="${X(169) - X(151)}" height="18" rx="4" fill="#ffd166"/>` +
+    '<line x1="20" y1="52" x2="340" y2="52" stroke="#333" stroke-width="2"/>' + t +
+    `<path d="M${X(160)},32 l-6,-10 h12 z" fill="#b83227"/>` +
+    `<text x="${X(160)}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#b83227">추정 160</text>` +
+    `<text x="${X(151)}" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5a00">151</text>` +
+    `<text x="${X(169)}" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5a00">169</text>` +
+    '<text x="350" y="91" text-anchor="end" font-size="10" fill="#666">단위: cm</text></svg>';
+}
+
+const TEACHERS = [[23.0,158],[24.0,157],[25.5,168],[26.0,176],[24.5,165],[27.0,178],[23.5,154],[25.0,169]];
+function renderRatio(){
+  $('ratioBody').innerHTML = TEACHERS.map(([f, h], i) =>
+    `<tr><th>${i + 1}</th><td>${f.toFixed(1)}</td><td>${h}</td><td id="r${i}"><button class="mini" data-reveal="${i}">결과 보기</button></td></tr>`).join('');
+}
+$('ratioBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-reveal]');
+  if (!b) return;
+  const [f, h] = TEACHERS[+b.dataset.reveal];
+  $('r' + b.dataset.reveal).innerHTML = `<span class="ratio-val">${(f / h).toFixed(3)}</span>`;
+});
+
+const num = v => { const n = parseFloat(String(v).replace(/,/g, '.').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; };
+const STEPS = {
+  1: { read: () => num($('in1').value),
+       test: v => v >= 25.5 && v <= 26.5,
+       ok: '맞아요! 발자국 길이는 약 <b>26cm</b>예요.',
+       no: v => v >= 29 ? '자의 끝이 아니라 발자국 앞코 끝(오른쪽 노란 점선)이 가리키는 눈금을 읽어요.' : '다시 읽어 볼까요? 오른쪽 노란 점선이 가리키는 눈금을 찾아요.',
+       hints: ['발자국 뒤꿈치(왼쪽 끝)는 자의 0에 맞춰져 있어요.', '25 눈금에서 오른쪽으로 긴 눈금을 하나씩 세어 보세요. 긴 눈금 한 칸이 1cm예요.'],
+       next: ['s2'] },
+  2: { read: () => num($('in2').value),
+       test: v => v >= 23.5 && v <= 24.5,
+       ok: '맞아요! 실제 발 길이는 약 <b>24cm</b>예요.',
+       no: v => (v >= 27.5 && v <= 28.5) ? '실내화 자국이 발보다 <b>길어요</b>. 그러면 실제 발은 자국보다 짧겠죠?' : '실내화 자국(26cm)은 실제 발보다 약 2cm 길어요.',
+       hints: ['26cm에서 실내화가 더 긴 만큼(2cm)을 빼요.'],
+       next: ['s3', 'calcCard'] },
+  3: { read: () => num($('in3').value),
+       test: v => (v >= 0.14 && v <= 0.16) || (v >= 14 && v <= 16),
+       ok: v => (v >= 14 ? '15%를 소수로 나타내면 0.15예요. ' : '') + '맞아요! 발 길이 ÷ 키는 대략 <b>0.15</b>예요. <b>발 길이는 키의 약 15%</b>라는 뜻이에요.',
+       no: v => (v >= 6 && v <= 7.5) ? '혹시 키 ÷ 발 길이로 나눴나요? <b>발 길이 ÷ 키</b> 순서로 나눠요.' : '아래 계산기로 두세 명만 계산해 보고, 공통으로 가까운 수를 찾아요.',
+       hints: ['아래 나눗셈 계산기에 첫 번째 선생님의 23 ÷ 158 을 넣어 보세요.', '결과가 모두 0.14와 0.16 사이예요. 소수 둘째 자리까지 보면 어떤 수에 가장 가까울까요?'],
+       next: ['s4'] },
+  4: { read: () => num($('in4').value),
+       test: v => v >= 155 && v <= 165,
+       ok: '맞아요! 24 ÷ 0.15 = <b>160</b>. 발자국 주인의 키는 약 <b>160cm</b>예요.',
+       no: v => (v >= 3 && v <= 4) ? '곱하지 말고 나눠요! 키 = 발 길이 ÷ 0.15' : '발 길이 ÷ 키 = 0.15 이니까, 키 = 발 길이 ÷ 0.15 로 계산해요.',
+       hints: ['발 길이 ÷ 키 = 0.15 이니까, 키 = 발 길이 ÷ 0.15 예요.', '계산기에 24 ÷ 0.15 를 넣어 보세요.'],
+       next: ['s5'] },
+  5: { read: () => [num($('in5a').value), num($('in5b').value)],
+       test: ([a, b]) => a !== null && b !== null && Math.abs(a - 151) <= 0.5 && Math.abs(b - 169) <= 0.5,
+       ok: '맞아요! 발자국 주인의 키는 대략 <b>151cm ~ 169cm</b> 사이예요.',
+       no: ([a, b]) => (a !== null && b !== null && a > b) ? '작은 키를 왼쪽 칸에, 큰 키를 오른쪽 칸에 적어요.' : '160에서 9를 빼면 가장 작은 키, 160에 9를 더하면 가장 큰 키예요.',
+       hints: ['160 − 9 = ?   160 + 9 = ?'],
+       next: ['done5', 'endCard'] },
+  // 증거 4 (사건설계.md 4절): 39℃까지 약 40분 → 오후 5:20쯤
+  c1: { read: () => num($('inc1').value),
+       test: v => v >= 38 && v <= 42,
+       ok: '맞아요! 39℃가 되기까지 약 <b>40분</b> 걸렸어요.',
+       no: v => v > 60 ? '가로축은 0분부터 60분까지예요. 그래프 안에서 찾아요.' : '시간 막대를 움직여 온도가 39℃가 되는 곳을 찾아요.',
+       hints: ['그래프의 빨간 점선(39℃)이 꺾은선과 만나는 곳을 찾아요.', '그곳에서 아래로 내려가 가로축의 시간을 읽어요. 위의 표에서 39℃를 찾아도 돼요.'],
+       next: ['sc2'] },
+  c2: { read: () => [num($('inc2a').value), num($('inc2b').value)],
+       test: ([h, m]) => { const H = h < 12 ? h + 12 : h, t = H * 60 + m; return m >= 0 && m < 60 && t >= 17 * 60 + 15 && t <= 17 * 60 + 25; },
+       ok: '맞아요! 오후 6:00에서 40분 전, <b>오후 5:20쯤</b> 코코아를 탔어요.',
+       no: ([h, m]) => {
+         const H = h < 12 ? h + 12 : h, t = H * 60 + m;
+         if (m >= 60) return '분은 0부터 59까지로 적어요.';
+         if (t >= 18 * 60 + 35 && t <= 18 * 60 + 45) return '40분을 더하지 말고 빼요! 코코아는 발견하기 <b>전에</b> 탔겠죠?';
+         return '발견한 시각(오후 6:00)보다 40분 앞선 시각을 계산해요.';
+       },
+       hints: ['발견한 시각은 오후 6:00이에요. 그보다 40분 전은 몇 시 몇 분일까요?', '6시는 5시 60분과 같아요. 60분 − 40분 = ?'],
+       next: ['ev4done', 'sc3', 'endCard2'] }
+};
+const hintCount = {};
+
+function checkStep(n){
+  const st = STEPS[n], fb = $('fb' + n), v = st.read();
+  const empty = Array.isArray(v) ? v.some(x => x === null) : v === null;
+  if (empty) { fb.className = 'fb no'; fb.innerHTML = '숫자를 입력해 주세요.'; return; }
+  if (st.test(v)) {
+    fb.className = 'fb ok';
+    fb.innerHTML = typeof st.ok === 'function' ? st.ok(v) : st.ok;
+    st.next.forEach(id => { const el = $(id); el.classList.remove('locked'); el.classList.add('show'); });
+    const first = $(st.next[0]);
+    if (first.classList.contains('card')) setTimeout(() => first.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+  } else {
+    fb.className = 'fb no';
+    fb.innerHTML = st.no(v);
+  }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) checkStep(c.dataset.check);
+  const h = e.target.closest('[data-hint]');
+  if (h) {
+    const n = h.dataset.hint, list = STEPS[n].hints, box = $('h' + n);
+    hintCount[n] = Math.min((hintCount[n] || 0) + 1, list.length);
+    box.innerHTML = list.slice(0, hintCount[n]).map((t, i) => `<p>💡 힌트 ${i + 1}. ${t}</p>`).join('');
+    box.classList.add('show');
+  }
+});
+document.querySelectorAll('.step input.num').forEach(inp => inp.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const btn = inp.closest('.step').querySelector('[data-check]');
+  if (btn) btn.click(); else if (inp.closest('#calcCard')) $('calcBtn').click();
+}));
+$('calcBtn').addEventListener('click', () => {
+  const a = num($('ca').value), b = num($('cb').value), out = $('co');
+  if (a === null || b === null) { out.textContent = '?'; return; }
+  if (b === 0) { out.textContent = '0으로는 나눌 수 없어요'; return; }
+  out.textContent = String(Math.round(a / b * 1000) / 1000);
+});
+
+/* ---------- 증거 3: 메모의 잉크 (사건설계.md 4절) ---------- */
+// 수성 잉크는 물을 따라 노랑(위)·파랑(가운데)·보라(아래)로 나뉜다 (가상 결과). 유성 매직은 움직이지 않는다.
+const STRIPS = [{ key:'memo', label:'메모', who:'메모의 잉크', water:true, evi:true }]
+  .concat(SUSPECTS.map(s => {
+    const water = s.pen.includes('수성');
+    return { key:s.id, label:s.id, who:`${s.id}. ${esc(NAMES[s.id])}의 ${water ? '축제 사인펜' : '유성 매직'}`, water };
+  }));
+const DYES = [['#f0bd1f', -136, '노랑'], ['#2f6fd1', -96, '파랑'], ['#7b3fa0', -56, '보라']];
+let chromaDone = false, chromaTimer = null;
+
+function chromaSVG(run){
+  let s = '<svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="거름종이 띠 6개로 하는 종이 크로마토그래피">' +
+    '<rect x="10" y="198" width="340" height="74" rx="8" fill="#eef5fb" stroke="#9fb2c9" stroke-width="2"/>' +
+    '<rect x="12" y="232" width="336" height="38" rx="6" fill="#bcdcf5" fill-opacity=".8"/>' +
+    '<rect x="14" y="26" width="332" height="7" rx="3.5" fill="#8a9bb3"/>';
+  STRIPS.forEach((st, i) => {
+    const x = 27 + i * 54, cx = x + 18;
+    s += `<text x="${cx}" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="${st.evi ? '#b83227' : '#1d2847'}">${st.label}</text>`;
+    s += `<rect x="${x}" y="34" width="36" height="212" fill="#fffef9" stroke="#d9d2bf"/>`;
+    if (run) s += `<rect class="a-wet" x="${x + 1}" y="40" width="34" height="206" fill="#cfe8fb" fill-opacity=".6"/>`;
+    s += `<line x1="${x + 3}" y1="214" x2="${x + 33}" y2="214" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    if (run && st.water) {
+      s += `<circle class="a-fade" cx="${cx}" cy="214" r="6" fill="#222"/>`;
+      DYES.forEach(([c, dy]) => { s += `<ellipse class="a-move" style="--dy:${dy}px" cx="${cx}" cy="214" rx="10" ry="6.5" fill="${c}"/>`; });
+    } else {
+      s += `<circle cx="${cx}" cy="214" r="6" fill="#222"/>`;
+    }
+  });
+  return s + '<rect x="12" y="232" width="336" height="38" rx="6" fill="#9fd0f2" fill-opacity=".35"/></svg>';
+}
+function renderChromaTable(){
+  $('chromaTable').innerHTML = '<thead><tr><th>띠</th><th>잉크</th><th>결과 (위 → 아래)</th></tr></thead><tbody>' +
+    STRIPS.map(st => `<tr class="${st.evi ? 'evi' : ''}"><th>${st.label}</th><td>${st.who}</td><td id="k-${st.key}"><span class="q-mark">?</span></td></tr>`).join('') +
+    '</tbody>';
+}
+$('chromaRun').addEventListener('click', () => {
+  $('chromaStage').innerHTML = chromaSVG(true);
+  $('chromaResult').textContent = '물이 거름종이를 따라 올라가고 있어요…';
+  clearTimeout(chromaTimer);
+  chromaTimer = setTimeout(() => {
+    STRIPS.forEach(st => {
+      const c = $('k-' + st.key);
+      c.textContent = st.water ? DYES.map(d => d[2]).join(' · ') + '로 나뉨' : '움직이지 않음 (처음 점 그대로)';
+      c.className = st.water ? 'c-split' : 'c-stay';
+    });
+    $('chromaResult').innerHTML = '물이 위까지 올라갔어요. 띠마다 잉크가 어떻게 되었는지 <b>메모</b> 띠와 비교해 보세요.';
+    chromaDone = true;
+  }, 2900);
+});
+$('chromaReset').addEventListener('click', () => {
+  clearTimeout(chromaTimer);
+  $('chromaStage').innerHTML = chromaSVG(false);
+  $('chromaResult').textContent = '아직 물에 담그지 않았어요.';
+});
+$('quiz3').addEventListener('click', e => {
+  const b = e.target.closest('[data-ans]');
+  if (!b) return;
+  const fb = $('fbq3');
+  document.querySelectorAll('#quiz3 .pill').forEach(p => p.classList.toggle('on', p === b));
+  if (!chromaDone) { fb.className = 'fb no'; fb.innerHTML = '먼저 <b>물에 담그기</b>로 실험해 보세요!'; return; }
+  if (b.dataset.ans === 'water') {
+    fb.className = 'fb ok';
+    fb.innerHTML = '정답! 메모 잉크는 물을 따라 올라가며 노랑·파랑·보라로 나뉘었어요. 물에 녹는 <b>수성 잉크</b>라는 뜻이에요.';
+    $('memo3').classList.add('show');
+  } else {
+    fb.className = 'fb no';
+    fb.innerHTML = '다시 살펴봐요. 메모 띠의 잉크는 처음 점 그대로 남았나요, 여러 색으로 나뉘었나요?';
+    $('memo3').classList.remove('show');
+  }
+});
+
+/* ---------- 증거 4: 식은 코코아 (사건설계.md 4절) ---------- */
+const COCOA = [[0,80],[10,65],[20,54],[30,45],[40,39],[50,34],[60,31]];
+const GX = t => 50 + t * 4.8, GY = T => 210 - (T - 20) * 2.6;
+function cocoaAt(t){
+  for (let i = 0; i < COCOA.length - 1; i++) {
+    const [t0, T0] = COCOA[i], [t1, T1] = COCOA[i + 1];
+    if (t >= t0 && t <= t1) return T0 + (T1 - T0) * (t - t0) / (t1 - t0);
+  }
+  return COCOA[COCOA.length - 1][1];
+}
+function renderCocoaTable(){
+  $('cocoaTable').innerHTML = '<tbody><tr><th>지난 시간(분)</th>' + COCOA.map(([t]) => `<td>${t}</td>`).join('') +
+    '</tr><tr><th>온도(℃)</th>' + COCOA.map(([, T]) => `<td>${T}</td>`).join('') + '</tr></tbody>';
+}
+function graphSVG(){
+  let g = '<svg viewBox="0 0 360 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="코코아 온도가 시간에 따라 내려가는 꺾은선 그래프">';
+  for (let t = 0; t <= 60; t += 10) g += `<line x1="${GX(t)}" y1="${GY(90)}" x2="${GX(t)}" y2="${GY(20)}" stroke="#e6dfcf"/><text x="${GX(t)}" y="228" text-anchor="middle" font-size="12" fill="#333">${t}</text>`;
+  for (let T = 20; T <= 90; T += 10) g += `<line x1="${GX(0)}" y1="${GY(T)}" x2="${GX(60)}" y2="${GY(T)}" stroke="#e6dfcf"/><text x="42" y="${GY(T) + 4}" text-anchor="end" font-size="12" fill="#333">${T}</text>`;
+  g += `<line x1="${GX(0)}" y1="${GY(20)}" x2="${GX(60)}" y2="${GY(20)}" stroke="#333" stroke-width="1.6"/><line x1="${GX(0)}" y1="${GY(90)}" x2="${GX(0)}" y2="${GY(20)}" stroke="#333" stroke-width="1.6"/>`;
+  g += `<text x="${GX(30)}" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2847">지난 시간(분)</text>`;
+  g += '<text x="8" y="16" font-size="12" font-weight="700" fill="#1d2847">온도(℃)</text>';
+  g += `<line x1="${GX(0)}" y1="${GY(39)}" x2="${GX(60)}" y2="${GY(39)}" stroke="#b83227" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g += `<text x="${GX(60)}" y="${GY(39) - 6}" text-anchor="end" font-size="12" font-weight="800" fill="#b83227">발견 때 39℃</text>`;
+  g += `<polyline points="${COCOA.map(([t, T]) => GX(t) + ',' + GY(T)).join(' ')}" fill="none" stroke="#6b3e1f" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g += COCOA.map(([t, T]) => `<circle cx="${GX(t)}" cy="${GY(T)}" r="4" fill="#6b3e1f"/>`).join('');
+  g += `<line id="probeLine" x1="${GX(0)}" y1="${GY(90)}" x2="${GX(0)}" y2="${GY(20)}" stroke="#2f5fb3" stroke-width="2"/>`;
+  g += `<circle id="probeDot" cx="${GX(0)}" cy="${GY(80)}" r="6" fill="#2f5fb3" stroke="#fff" stroke-width="2"/>`;
+  return g + '</svg>';
+}
+function setProbe(t){
+  const T = cocoaAt(t), x = GX(t);
+  $('probeLine').setAttribute('x1', x); $('probeLine').setAttribute('x2', x);
+  $('probeDot').setAttribute('cx', x); $('probeDot').setAttribute('cy', GY(T));
+  $('probeOut').innerHTML = `<b>${t}분</b> 뒤 → 약 <b>${T.toFixed(1)}℃</b>`;
+  $('probe').setAttribute('aria-valuetext', `${t}분 뒤, 약 ${T.toFixed(1)}℃`);
+}
+$('probe').addEventListener('input', e => setProbe(+e.target.value));
+$('quiz4').addEventListener('click', e => {
+  const b = e.target.closest('[data-ans]');
+  if (!b) return;
+  const fb = $('fbq4');
+  document.querySelectorAll('#quiz4 .pill').forEach(p => p.classList.toggle('on', p === b));
+  if (b.dataset.ans === 'first') {
+    fb.className = 'fb ok';
+    fb.innerHTML = '맞아요! 처음 10분에는 80→65℃로 <b>15℃</b>나 내려갔지만, 마지막 10분에는 34→31℃로 <b>3℃</b>만 내려갔어요. 뜨거운 음료는 처음에 빨리 식고, 실내 온도(20℃)에 가까워질수록 천천히 식어요.';
+  } else {
+    fb.className = 'fb no';
+    fb.innerHTML = '표에서 0분과 10분, 50분과 60분의 온도 차이를 각각 계산해 보세요.';
+  }
+});
+
+/* ---------- 최종 추리와 사건 공개 (사건설계.md 5·6절) ---------- */
+// 정답과 사건의 진실은 학생이 페이지 소스를 열어도 바로 읽히지 않도록 글자를 바꿔(base64) 넣었어요.
+// 내용은 사건설계.md 5·6절과 같아요. 고칠 일이 있으면 Claude에게 부탁하세요.
+const SEALED = 'eyJrZXkiOnsiMSI6IkEiLCIyIjoiQiIsIjMiOiJEIiwiNCI6IkUiLCJjIjoiQyJ9LAoid2h5IjpbClsiQSIsMSwi64W566eQ7J20IOyVhOuLiOudvCA8Yj7rsqDsnbTtgrnshozri6Q8L2I+66W8IOunjOyhjOyWtOyalC4iXSwKWyJCIiwyLCLtgqQgPGI+MTgyY208L2I+64qUIOy2lOygle2VnCDrspTsnIQoMTUxfjE2OWNtKeulvCDrspfslrTrgpjsmpQuIl0sClsiRCIsMywiPGI+7Jyg7ISxIOunpOyngTwvYj7snYAg66y87JeQ7IScIOuyiOyngOyngCDslYrslYQsIOuplOuqqCDsnontgazsmYAg6rKw6rO86rCAIOuLrOuekOyWtOyalC4iXSwKWyJFIiw0LCLsvZTsvZTslYTrpbwg7YOEIOyLnOqwgSg1OjEwfjU6MzAp7JeQIDxiPuuwqeyGoeyLpDwvYj7sl5Ag7J6I7JeI642YIOqyg+ydtCDtmZXsnbjrkJDslrTsmpQuIl0KXSwKImZpdCI6IuuFueunkOydhCDrp4zsoYzslrTsmpQo7Kad6rGwIDEpLiDtgqQgMTYxY23ripQg7LaU7KCV7ZWcIOuylOychCDslYjsnbTsl5DsmpQo7Kad6rGwIDIpLiDsiJjshLEg7LaV7KCcIOyCrOyduO2OnOydhCDsjajsmpQo7Kad6rGwIDMpLiDqt7gg7Iuc6rCE7JeQIO2YvOyekCDqsIDsgqzsi6Tsl5Ag7J6I7JeI64uk6rOgIO2WiOyngOunjCDrs7gg7IKs656M7J20IOyXhuyWtOyalCjspp3qsbAgNCkuIiwKInN0b3J5IjpbCiLsmpTrpqzrtoAge0PsnYB9IOy2leygnOyXkOyEnCDtjJQgPGI+7Jq07ISdIOy/oO2CpDwvYj7rpbwg7KeE7KecIOyatOyEneyymOufvCDrp4zrk6Tqs6Ag7Iu27JeI7Ja07JqULiDrsJjso73sl5Ag64Sj7J2EIOuFueunkOydtCDrqqjsnpDrnbzshJwg6rO87ZWZ7IukIOykgOu5hOyLpOyXkCDrhbnrp5DsnYQg67mM66as65+sIOqwlOuLpOqwgCwg7KeE7Je07J6l7J2YIOyatOyEneydhCDrs7Tqs6Ag7IOd6rCB7ZaI7Ja07JqULiDigJzsnbTqsbgg67O066m07IScIOu5muycvOuptCDsp4Tsp5wg6rCZ6rKg64ukIeKAnSIsCiLsmKTtm4QgNeyLnCAyMOu2hOyvpCwge0PsnYB9IOqwhOyLnSDsvZTrhIjsl5DshJwg7L2U7L2U7JWE66W8IO2VnCDsnpQg7YOAIOuGk+qzoCDsp4Tsl7TsnqXsl5DshJwg7Jq07ISd7J2EIOq6vOuDiOyWtOyalC4g6re465+w642wIOq3uOunjCDrk6Tqs6Ag7J6I642YIOuFueunkCDrtInsp4DqsIAg7YSw7KeA6rOgIOunkOyVmOyWtOyalC4g64u57Zmp7ZW07IScIOyPn+yVhOynhCDqsIDro6jrpbwg67Cf7J2AIOyxhCDshJzrkZjrn6wg64KY6rCU6rOgLCDrqZTrqqjrpbwg64Ko6rK87KeA66eMIOydtOumhCDsk7DripQg6rKD7J2EIOq5nOu5oe2WiOyWtOyalC4g7L2U7L2U7JWE64+EIOq3uOuMgOuhnCDrkZDqs6Ag6rCU7KeA7JqULiIsCiLri6TsnYwg64KgIOyVhOy5qCwge0PsnYB9IOyatOyEneydhCDrj4zroKTrk5zrpqzrqbAg6rO87ZWZIOyEoOyDneuLmOq7mCDsgqzqs7ztlojslrTsmpQuIOyatOyEnSDsv6DtgqTripQg7LaV7KCc7JeQ7IScIOqwgOyepSDrqLzsoIAg64ukIO2MlOuguOuLteuLiOuLpC4iCl19';
+function unseal(){
+  const b = atob(SEALED), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(u));
+}
+// 이름 뒤 조사(은/는, 이/가, 을/를, 과/와)를 이름의 받침에 맞춰 붙여요.
+const JOSA = { '은':['은','는'], '이':['이','가'], '을':['을','를'], '과':['과','와'] };
+function withJosa(word, j){
+  const ch = word.charCodeAt(word.length - 1);
+  const has = ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 !== 0;
+  return word + JOSA[j][has ? 0 : 1];
+}
+const nameOf = id => esc(NAMES[id]);
+const EVS = [
+  { n:1, name:'흰 가루',  guide:'증거 가루의 정체는 무엇이었나요? 그 가루를 <b>만지지 않은</b> 사람은 누구인가요?' },
+  { n:2, name:'발자국',   guide:'추정한 키의 범위는 몇 cm부터 몇 cm까지였나요? 그 범위를 <b>벗어나는</b> 사람은 누구인가요?' },
+  { n:3, name:'메모 잉크', guide:'메모 잉크와 <b>다르게</b> 나온 펜은 누구의 펜이었나요?' },
+  { n:4, name:'코코아',   guide:'코코아를 탄 시각에 <b>다른 곳에 있었던 것이 확인된</b> 사람은 누구인가요?' }
+];
+const report = { e:{}, c:null };
+
+function renderFinal(){
+  $('elimRows').innerHTML = EVS.map(ev => `
+    <div class="elim">
+      <div class="elim-head"><b>증거 ${ev.n} · ${ev.name}</b><button class="link" data-go="ev${ev.n}">증거 ${ev.n} 다시 보기</button></div>
+      <div class="pills">${SUSPECTS.map(s =>
+        `<button class="pill" data-elim="${ev.n}" data-sus="${s.id}" aria-pressed="false"><span class="dot" style="background:${s.color}" aria-hidden="true">${s.id}</span>${nameOf(s.id)}</button>`).join('')}</div>
+    </div>`).join('');
+  $('whoGrid').innerHTML = SUSPECTS.map(s => `
+    <button class="who" data-culprit="${s.id}" aria-pressed="false">
+      <span class="avatar" style="background:${s.color}" aria-hidden="true">${s.id}</span>
+      <span><b>${s.id}. ${nameOf(s.id)}</b><span class="who-tag" id="tag-${s.id}"></span></span>
+    </button>`).join('');
+}
+function updateFinal(){
+  document.querySelectorAll('[data-elim]').forEach(b => {
+    const on = report.e[b.dataset.elim] === b.dataset.sus;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('[data-culprit]').forEach(b => {
+    const id = b.dataset.culprit, on = report.c === id;
+    const outBy = EVS.filter(ev => report.e[ev.n] === id).map(ev => ev.n);
+    b.classList.toggle('out', outBy.length > 0);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    const tags = [];
+    if (outBy.length) tags.push(`<span class="t-out">✕ 증거 ${outBy.join(', ')}</span>`);
+    if (on) tags.push('<span class="t-on">🔍 지목</span>');
+    $('tag-' + id).innerHTML = tags.join('');
+    b.setAttribute('aria-label', `${id}. ${NAMES[id]}` + (outBy.length ? `, 증거 ${outBy.join(', ')}에서 제외` : '') + (on ? ', 범인으로 지목' : ''));
+  });
+  $('fbFinal').className = 'fb';
+}
+$('p-final').addEventListener('click', e => {
+  const p = e.target.closest('[data-elim]');
+  if (p) { report.e[p.dataset.elim] = p.dataset.sus; updateFinal(); return; }
+  const w = e.target.closest('[data-culprit]');
+  if (w) { report.c = w.dataset.culprit; updateFinal(); }
+});
+
+$('submitReport').addEventListener('click', () => {
+  const fb = $('fbFinal');
+  const no = html => { fb.className = 'fb no'; fb.innerHTML = html; };
+  // ① 빈칸
+  const missing = EVS.filter(ev => !report.e[ev.n]).map(ev => '증거 ' + ev.n);
+  if (!report.c) missing.push('운석을 가져간 사람');
+  if (missing.length) return no(`아직 고르지 않은 칸이 있어요: <b>${missing.join(', ')}</b>`);
+  // ② 앞뒤가 안 맞는 추리: 제외한 사람을 범인으로 고름
+  const self = EVS.find(ev => report.e[ev.n] === report.c);
+  if (self) return no(`<b>${withJosa(nameOf(report.c), '을')}</b> 범인으로 골랐는데, <b>증거 ${self.n}</b>에서는 제외했어요. 증거로 제외한 사람이 범인일 수는 없어요. 어느 쪽이 맞는지 다시 생각해 봐요.`);
+  // ③ 틀린 근거: "증거 ○번을 다시 살펴보세요"
+  const S = unseal();
+  const wrong = EVS.filter(ev => report.e[ev.n] !== S.key[ev.n]);
+  if (wrong.length) return no(`근거 중에 증거와 맞지 않는 것이 있어요. <b>증거 ${wrong.map(ev => ev.n).join(', ')}번</b>을 다시 살펴보세요.` +
+    `<ul class="go-list">${wrong.map(ev => `<li>💡 증거 ${ev.n}(${ev.name}): ${ev.guide} <button class="link" data-go="ev${ev.n}">증거 ${ev.n} 다시 보기</button></li>`).join('')}</ul>`);
+  if (report.c !== S.key.c) return no('증거 4개로 제외한 사람을 모두 빼면 누가 남나요?');
+  showReveal(S);
+});
+
+const REVEAL_ART = '<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="진짜 운석과 운석 쿠키">' +
+  '<ellipse cx="86" cy="120" rx="54" ry="8" fill="#000" opacity=".08"/>' +
+  '<path d="M38,96 L48,64 L74,48 L106,52 L128,74 L124,100 L96,116 L60,114 Z" fill="#55565f" stroke="#3a3b42" stroke-width="2" stroke-linejoin="round"/>' +
+  '<path d="M48,64 L74,48 L106,52 L94,62 L68,65 Z" fill="#7c7e8a"/>' +
+  '<ellipse cx="72" cy="86" rx="9" ry="6" fill="#43444c"/><ellipse cx="100" cy="80" rx="7" ry="5" fill="#43444c"/><ellipse cx="92" cy="102" rx="6" ry="4" fill="#43444c"/>' +
+  '<text x="84" y="143" text-anchor="middle" font-size="14" font-weight="800" fill="#1d2847">진짜 운석</text>' +
+  '<ellipse cx="232" cy="120" rx="46" ry="7" fill="#000" opacity=".08"/>' +
+  '<circle cx="232" cy="78" r="40" fill="#8a5a33" stroke="#6e4526" stroke-width="2"/>' +
+  '<ellipse cx="218" cy="68" rx="9" ry="6" fill="#6e4526"/><ellipse cx="247" cy="86" rx="8" ry="5" fill="#6e4526"/><ellipse cx="226" cy="98" rx="5" ry="3.5" fill="#6e4526"/>' +
+  '<circle cx="241" cy="61" r="1.8" fill="#fff"/><circle cx="212" cy="86" r="1.6" fill="#fff"/><circle cx="254" cy="70" r="1.6" fill="#fff"/><circle cx="234" cy="80" r="1.4" fill="#fff"/><circle cx="222" cy="54" r="1.4" fill="#fff"/>' +
+  '<text x="232" y="143" text-anchor="middle" font-size="14" font-weight="800" fill="#1d2847">운석 쿠키</text>' +
+  '<path d="M160,62 l3.5,9 l9,3.5 l-9,3.5 l-3.5,9 l-3.5,-9 l-9,-3.5 l9,-3.5 z" fill="#f2b600"/>' +
+  '<path d="M286,26 l2.5,6.5 l6.5,2.5 l-6.5,2.5 l-2.5,6.5 l-2.5,-6.5 l-6.5,-2.5 l6.5,-2.5 z" fill="#f2b600"/>' +
+  '</svg>';
+
+function showReveal(S){
+  const c = S.key.c, cs = SUSPECTS.find(s => s.id === c);
+  const fill = t => t.replace(/\{([A-E])(은|이|을|과)?\}/g, (_, id, j) => j ? withJosa(nameOf(id), j) : nameOf(id));
+  $('reveal').innerHTML = `
+    <div class="card folder" data-tab="사건 종결">
+      <div class="reveal-top"><span class="stamp big">사건 해결!</span></div>
+      <p class="reveal-q">운석을 가져간 사람은…</p>
+      <div class="culprit">
+        <div class="avatar" style="background:${cs.color}" aria-hidden="true">${c}</div>
+        <div><div class="sus-name">${c}. ${nameOf(c)}</div><div class="sus-sub">${cs.grade} · ${cs.club} · ${cs.booth} 부스</div></div>
+      </div>
+      <div class="reveal-art">${REVEAL_ART}</div>
+    </div>
+    <div class="card">
+      <h3>증거가 말해 준 것</h3>
+      <ul class="why">
+        ${S.why.map(([id, n, t]) => `<li><span class="mk" aria-hidden="true">✕</span><span><b>${id}. ${nameOf(id)}</b> · 증거 ${n}에서 제외<br>${t}</span></li>`).join('')}
+        <li class="in"><span class="mk" aria-hidden="true">○</span><span><b>${c}. ${nameOf(c)}</b> · 증거 4개와 모두 맞음<br>${S.fit}</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>사건의 진실</h3>
+      ${S.story.map(p => `<p>${fill(p)}</p>`).join('')}
+      <div class="note"><b>교훈</b> 물건은 꼭 허락을 받고 빌려요. 그리고 과학 수사대는 "느낌"이 아니라 <b>증거</b>로 판단해요!</div>
+    </div>
+    <div class="card">
+      <h3>함께 생각해요</h3>
+      <p>증거가 하나만 있었다면 범인을 한 명으로 좁힐 수 있었을까요? 증거 4개가 모두 필요했던 까닭을 모둠에서 이야기해 보세요.</p>
+      <div class="inrow"><button class="btn alt" id="backReport">수사 보고서 다시 보기</button></div>
+    </div>`;
+  $('finalForm').hidden = true;
+  $('reveal').hidden = false;
+  $('backReport').addEventListener('click', () => { $('reveal').hidden = true; $('finalForm').hidden = false; window.scrollTo(0, 0); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 시작 ---------- */
+renderSuspects();
+renderSamplePills();
+renderRecTable();
+$('stage').innerHTML = svgIdle();
+$('footSvg').innerHTML = footprintSVG();
+$('nlSvg').innerHTML = numberLineSVG();
+renderRatio();
+renderChromaTable();
+$('chromaStage').innerHTML = chromaSVG(false);
+renderCocoaTable();
+$('graphSvg').innerHTML = graphSVG();
+setProbe(0);
+renderFinal();
+updateFinal();
+go(location.hash.slice(1));
+</script>
+</body>
+</html>
